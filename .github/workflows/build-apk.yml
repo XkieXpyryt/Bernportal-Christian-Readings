@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,3 +33,23 @@ jobs:
         with:
           name: BernportalChristianReadings-APK
           path: out/*.apk
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Bernportal Christian Readings 2027/2028 — build ${{ github.run_number }}
+          body: Installable APKs for Bernportal Christian Readings 2027/2028 (Bernportal System Innovation). Install the release APK on your Android phone (allow "install unknown apps").
+          files: out/*.apk
+      - name: Store APKs on the apk branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "Bernportal Build"
+          git config user.email "actions@github.com"
+          mkdir -p /tmp/apk && cp out/*.apk /tmp/apk/
+          git checkout --orphan apk
+          git rm -rf --quiet . || true
+          cp /tmp/apk/*.apk .
+          git add *.apk
+          git commit -m "APK build ${{ github.run_number }}"
+          git push -f origin apk
