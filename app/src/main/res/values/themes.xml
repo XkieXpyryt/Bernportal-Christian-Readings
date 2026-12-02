@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Bernportal" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cosmic</item>
+        <item name="android:statusBarColor">@color/cosmic</item>
+        <item name="android:navigationBarColor">@color/cosmic</item>
+    </style>
+</resources>
